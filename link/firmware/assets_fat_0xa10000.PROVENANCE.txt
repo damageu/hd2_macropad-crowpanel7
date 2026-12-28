@@ -10,6 +10,9 @@ Provenance (from /workspace/macropad-cp7.2/CHANGES.md, 10 Nov 2026 port notes):
 This is the read-only FAT sound partition used in the cp7 / cp7.1 / cp7.2 CrowPanel
 builds. It was taken from the cp7 image and checked file by file: all 20 WAVs are
 identical to upstream unic8s/hd2_macropad sdcard/assets at commit 82bba34.
+The same 20 WAV files are unchanged through upstream tag v1.9.3. The v1.9.3
+assets.zip hash differs from v1.9.2 because zip member order and timestamps
+changed, not because the WAV bytes changed.
 
 The three local copies (assets_fat_0xa10000.img, assets_cp7.2.img, assets_cp7.img)
 are byte-identical.

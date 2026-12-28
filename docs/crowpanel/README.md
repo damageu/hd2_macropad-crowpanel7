@@ -66,7 +66,7 @@ Sounds live in a read-only FAT partition named `assets` at `0xA10000` (4 MB), be
 
 ## First install (Windows exe)
 
-The primary path is one Windows program: `HD2MacropadLink-v1.2.7.exe` in this tree. It is the tray app and the installer. There is no Mac or Linux installer. The published release installer is still `HD2MacropadLink-v1.2.6.exe` for firmware `v1.9.1-cp7.2`. Build the new exe with `link/BUILD.txt`.
+The primary path is one Windows program: the HD2 Macropad Link exe from the [latest GitHub release](https://github.com/damageu/hd2_macropad-crowpanel7/releases/latest). It is the tray app and the installer. There is no Mac or Linux installer. This tree builds `HD2MacropadLink-v1.2.8.exe` with `link/BUILD.txt`.
 
 Plug the panel in before you start the exe. **The USB-C cable must carry data as well as power.** A charge-only (power-only) cable will not work. The panel may light up, but Windows will not see the CH340 COM port, and the installer cannot talk to the board. Use a cable you know can transfer files, or one sold as a data cable. If no COM port appears, try another cable and another USB port. The installer finds the CH340 itself. You do not type COM5.
 
@@ -75,9 +75,9 @@ The first window is **Install HD2 Macropad firmware**.
 **Back up and install** is for a stock Elecrow board, or any board that is not already running this HD2 port. In order:
 
 1. It reads the entire 16 MB flash to `%LOCALAPPDATA%\HD2MacropadLink\backups\flash-full-<timestamp>.bin` before it changes the chip. This backup is the long step. Baud is 460800. 921600 is never used. The status line shows bytes and percent the whole time.
-2. It writes four regions only: bootloader at `0x0`, the cp7 partition table at `0x8000`, the `v1.9.2-cp7.2` app at `0x10000`, and the sound FAT at `0xA10000` (4 MB). The sound image is the same one used for `v1.9.1-cp7.2`. Upstream v1.9.2 did not change the WAV files.
+2. It writes four regions only: bootloader at `0x0`, the cp7 partition table at `0x8000`, the app bundled in that exe at `0x10000`, and the sound FAT at `0xA10000` (4 MB). This tree's bundled app is `v1.9.3-cp7.2`. The sound image is the same one used for the earlier cp7.2 builds. Upstream v1.9.3 did not change the WAV files.
 3. It checks each region (MD5 with the flasher stub, or a read-back if the stub had to fall back to the ROM loader). The log says `FALLBACK` when that happens.
-4. It resets the board and reads the app version. Success means that read is `v1.9.2-cp7.2`.
+4. It resets the board and reads the app version. Success means that read matches the firmware version bundled in the exe. For this tree that version is `v1.9.3-cp7.2`.
 
 ### How long to wait
 
@@ -103,9 +103,9 @@ While the phase name, the byte count, or the percent is moving, wait. Do not unp
 
 It does **not** mass-erase the chip. It does **not** write NVS at `0x9000` (24 KB) or phy_init at `0xF000`. A stock board's NVS is not HD2 presets. Those bytes stay where they are. If a later step fails, the installer writes the backup back over every region it changed, including the sounds, and still does not write NVS. After the board boots, open Config and set Connectivity to USB. The HD2 app itself erases NVS only if `nvs_flash_init` reports no free pages or a new NVS version (`src/configuration.c`). This installer does not do that erase.
 
-The sound image in the exe is the one used for the cp7, cp7.1, and cp7.2 builds (SHA-256 `d4b9bb6a322f6e2480b16544b75971010aa6b7b1445fe67a5fedc6cf3c965c10`). All 20 WAVs match upstream `unic8s/hd2_macropad` `sdcard/assets` at commit `82bba34`, and that set is unchanged through upstream `v1.9.2`. You still need a speaker with a PH2.0-2P plug on the SPK header, DIP S1=0 and S0=0, and mute off, to hear them. v1.2.4 did not write this partition. v1.2.6 and v1.2.7 do. Do not run Back up and install on a board that already runs HD2.
+The sound image in the exe is the one used for the cp7, cp7.1, and cp7.2 builds (SHA-256 `d4b9bb6a322f6e2480b16544b75971010aa6b7b1445fe67a5fedc6cf3c965c10`). All 20 WAVs match upstream `unic8s/hd2_macropad` `sdcard/assets` at commit `82bba34`, and that set is unchanged through upstream `v1.9.3`. The v1.9.3 `assets.zip` hash differs from v1.9.2 only because zip member order and timestamps changed. You still need a speaker with a PH2.0-2P plug on the SPK header, DIP S1=0 and S0=0, and mute off, to hear them. Link builds from v1.2.5 onward write this partition, except v1.2.4 which did not. Do not run Back up and install on a board that already runs HD2.
 
-If the board **already** runs HD2 (cp7, cp7.1, or cp7.2), do not use Back up and install. Use the tray menu **Check for firmware update...** for the published `v1.9.1-cp7.2` release, or **Install local test package...** for this tree's unpublished `v1.9.2-cp7.2`. That path writes only the app at `0x10000` and leaves NVS, including presets, alone.
+If the board **already** runs HD2 (cp7, cp7.1, or cp7.2), do not use Back up and install. Use the tray menu **Check for firmware update...**. That path writes only the app at `0x10000` and leaves NVS, including presets, alone.
 
 If a step fails, the window keeps the log and shows **Send the log for checking**. That opens a pre-filled GitHub issue on `damageu/hd2_macropad-crowpanel7` with the Link version, firmware version, COM port, exit code, and the last error. It also opens the log folder and copies the log path to the clipboard. Drag the `install-*.log` file onto the issue. Do not paste a home-folder path into the issue text. The issue body does not include that path.
 
@@ -114,10 +114,10 @@ Close this exe before a manual esptool run. It holds the COM port. If Windows sa
 ## If the board already runs HD2
 
 1. Quit any older HD2 Macropad Link from the tray. The COM port is exclusive.
-2. Run `HD2MacropadLink-v1.2.7.exe` from this tree. The published installer is still `HD2MacropadLink-v1.2.6.exe` and it installs `v1.9.1-cp7.2`. It picks the CH340. Unplug other CH340 devices first if more than one is connected.
+2. Run the Link exe from the [latest GitHub release](https://github.com/damageu/hd2_macropad-crowpanel7/releases/latest). This tree's build is `HD2MacropadLink-v1.2.8.exe`. It picks the CH340. Unplug other CH340 devices first if more than one is connected.
 3. On the macropad, open Config and set Connectivity to USB. The tray icon should say it is connected. The link stays at 115200 baud.
-4. The published stable release is `v1.9.1-cp7.2`. This tree's `v1.9.2-cp7.2` is not published. Use **Install local test package...** and open `tools/crowpanel/test-package/crowpanel-update.json`. The window says LOCAL TEST PACKAGE. Press **Update** only when you are not in a mission. **Check board only** restarts the macropad and does not write. Close Link before any manual esptool flash. The updater's flash baud is 460800 and is never 921600.
-5. The updater backs up the current app under `%LOCALAPPDATA%\HD2MacropadLink\backups\`, writes the new app at `0x10000` only, checks the flash MD5, and confirms the version after reset. NVS is not written. About should show `v1.9.2-cp7.2`.
+4. Use **Check for firmware update...**. The window shows the latest stable release. Press **Update** only when you are not in a mission. **Check board only** restarts the macropad and does not write. Close Link before any manual esptool flash. The updater's flash baud is 460800 and is never 921600. A local hardware-test package uses **Install local test package...** and a `crowpanel-update.json` whose channel is `test`.
+5. The updater backs up the current app under `%LOCALAPPDATA%\HD2MacropadLink\backups\`, writes the new app at `0x10000` only, checks the flash MD5, and confirms the version after reset. NVS is not written. About should show the version from that update package. For this tree that version is `v1.9.3-cp7.2`.
 
 On the maintainer's board (ESP32-S3, 8 MB PSRAM, MAC `10:b4:1d:c4:09:b4`), already on `v1.9.1-cp7.2`, app MD5 `b0f9ebf600521d2c1fc9fd884a5e34df`, at 460800 with the stub and no ROM fallback: a reinstall took 34.3 seconds total (write 23.3 seconds). A run that read the app for the backup took 93.1 seconds total (read 62.6 seconds).
 
@@ -125,15 +125,13 @@ A USB unplug or a power loss during the write is not an atomic update. If the wr
 
 ## Later updates
 
-When a stable GitHub release exists, **Check for firmware update...** reads the public release list for `damageu/hd2_macropad-crowpanel7` with no token. It shows the version and the notes. Nothing is written until you press **Update**. It will not downgrade, it will not erase the chip, and it ignores draft and prerelease releases.
-
-Until that release exists, the check says that no stable package is published. That is expected. Do not publish a release just to make the button light up.
+**Check for firmware update...** reads the public release list for `damageu/hd2_macropad-crowpanel7` with no token. It shows the latest stable release and the notes. Nothing is written until you press **Update**. It will not downgrade, it will not erase the chip, and it ignores draft and prerelease releases. Download the installer and firmware from the [latest GitHub release](https://github.com/damageu/hd2_macropad-crowpanel7/releases/latest).
 
 The program does not download or start a new copy of itself. Replacing HD2 Macropad Link later means installing a new exe you built or that a release explicitly documents.
 
-## HD2 Macropad Link v1.2.7
+## HD2 Macropad Link v1.2.8
 
-Source and build steps: `link/BUILD.txt`. v1.2.7 is the v1.2.6 installer with the bundled app replaced by `v1.9.2-cp7.2`. The updater behaviour is still the hardware-tested v1.2.3 core. The published `HD2MacropadLink-v1.2.6.exe` still installs `v1.9.1-cp7.2`. Third-party notices: `link/THIRD-PARTY-NOTICES.txt`. The flasher stub is esp-flasher-stub v0.2.0 (Apache-2.0 OR MIT), not esptool's GPL stub.
+Source and build steps: `link/BUILD.txt`. v1.2.8 is the same installer with the bundled app replaced by `v1.9.3-cp7.2`. The updater behaviour is still the hardware-tested v1.2.3 core. For a published installer, use the latest GitHub release. Third-party notices: `link/THIRD-PARTY-NOTICES.txt`. The flasher stub is esp-flasher-stub v0.2.0 (Apache-2.0 OR MIT), not esptool's GPL stub.
 
 The app finds a CH340 serial port, answers PINGs, and turns keyboard frames into `SendInput` scancodes. It keeps each key down for at least 30 ms and leaves at least 8 ms between events, so a burst after the PC wakes cannot become a zero-length tap. It pings every 500 ms. RTS and DTR stay released so opening the port does not reset the board.
 
@@ -152,22 +150,23 @@ Each install or update writes a log under `%LOCALAPPDATA%\HD2MacropadLink\logs\`
 | Fork checked | `damageu/hd2_macropad-crowpanel7`, parent `unic8s/hd2_macropad` |
 | Import base | `689c67b8c2fb7e9082c2c3a04c3452989586edd3` (`Update LICENSE.md`, 2026-11-03), identical to upstream `main` at import |
 | Tested port base | upstream `82bba348fc2a2b39182b83ef7b893b1fe5185934`, tag `v1.8.6` |
-| About version of this tree | `v1.9.2-cp7.2` |
+| About version of this tree | `v1.9.3-cp7.2` |
 | PlatformIO env | `crowpanel-adv7` (`espressif32@6.9.0`) |
 
-`v1.9.2-cp7.2` is this tree's port of Erik Lembke's upstream `v1.9.2` (`7ae81c0`, AMW-20 Apex and LAS-44 Nova). It is not the hardware-tested `v1.9.1-cp7.2` binary. `v1.9.1-cp7.2` was the tested cp7.2 behaviour rebased onto upstream through `689c67b`. Upstream commits kept by the rebase, plus the v1.9.2 stratagem commit:
+`v1.9.3-cp7.2` is this tree's port of Erik Lembke's upstream `v1.9.3` (`4e6ab2b`). His release notes were: add Desert Legionnaires stratagems, add Buzzard stratagems, and add the Data Jack mission stratagem. On this layout those are Shield Piercer and Stone Burner on the Special tab, Buzzard Mini Nuke Strike and Buzzard Napalm Barrage on the Eagle tab, and Data Jack on the Mission screen.
 
-- `40b0271` trigger key configuration (CTRL or ALT), stored in NVS
-- `43c66b9` tag `v1.9.1`, trigger mask resolution
-- `5d0fea0` keymap dropdown highlight colour
-- `689c67b` full CC BY-NC-SA 4.0 licence text
-- `7ae81c0` tag `v1.9.2`, AMW-20 Apex and LAS-44 Nova
+Upstream firmware commits taken:
 
-The two upstream README commits between `689c67b` and `7ae81c0` were not applied. They would have put the JC3248 requirement back on this fork's front page.
+- `1d1e64c` Desert Legionnaires, Buzzard, and Data Jack assets
+- `b08e712` UI and code for the new stratagems
+- `7d7826c` assignments of the new stratagems
+- `4e6ab2b` tag `v1.9.3`, stratagem list size `SG_ITEM_AMOUNT` 94 to 98 and `SG_BASE_AMOUNT` 17 to 18
 
-Those commits did not touch the port files except `src/configuration.c`. The cp7 hunks still applied around the new `setTrigger` helper, and `setTrigger` is still called from load and reset. No upstream behaviour was reverted to force the old patches on.
+The upstream README commit `7281b05` was not applied. This fork keeps its own front page.
 
-The published release is `v1.9.1-cp7.2` with Link v1.2.6. Do not tag or publish `v1.9.2-cp7.2` from this port alone. It has not had a hardware run. The app-only updater and, later, a stock-board first install were run for `v1.9.1-cp7.2`. See the last section.
+Those commits did not touch the CrowPanel port files. The 480x320 UI files had not diverged, so the cherry-picks applied with no conflicts. Existing preset slots store stratagem type ids. The new types were appended after `SG_AMW`, and Data Jack was appended as base index 17. Ids 0 through 93 and base entries 0 through 16 are unchanged, so a board upgrading from `v1.9.2-cp7.2` keeps its saved presets.
+
+Published firmware and the matching Link exe are on the [latest GitHub release](https://github.com/damageu/hd2_macropad-crowpanel7/releases/latest). Do not tag or publish from this tree until the hardware checks in the last section have passed.
 
 ## Build the firmware
 
@@ -178,7 +177,7 @@ python -m pip install --user platformio
 pio run -e crowpanel-adv7
 ```
 
-`utils/write-version.py` labels this environment `v1.9.2-cp7.2` and does not run `git pull` for it. Override with `HD2MP_VERSION` if you need a different About string. Leave the original `LVGL-320-480` environment alone. `pio run` with no `-e` still builds that upstream JC3248 target, and its script can run `git pull`.
+`utils/write-version.py` labels this environment `v1.9.3-cp7.2` and does not run `git pull` for it. Override with `HD2MP_VERSION` if you need a different About string. Leave the original `LVGL-320-480` environment alone. `pio run` with no `-e` still builds that upstream JC3248 target, and its script can run `git pull`.
 
 The app binary is:
 
@@ -189,7 +188,7 @@ The app binary is:
 Copy it next to the Windows scripts as:
 
 ```text
-tools/crowpanel/hd2_macropad_v1.9.1-cp7.2_app_0x10000.bin
+tools/crowpanel/hd2_macropad_v1.9.3-cp7.2_app_0x10000.bin
 ```
 
 That file is written at `0x10000`. It does not contain the sound partition.
@@ -213,14 +212,14 @@ MERGE_EXTRA_IMAGES="0xa10000 assets_fat_0xa10000.img" pio run -e crowpanel-adv7 
 Copy `.pio/build/crowpanel-adv7/firmware-merged.bin` to:
 
 ```text
-tools/crowpanel/hd2_macropad_v1.9.1-cp7.2_crowpanel_adv7_0x0.bin
+tools/crowpanel/hd2_macropad_v1.9.3-cp7.2_crowpanel_adv7_0x0.bin
 ```
 
 `utils/merge-bin.py` refuses the merge if `MERGE_EXTRA_IMAGES` is not offset/file pairs or the file is missing.
 
 ## Manual flash, update, and backup
 
-These scripts are the advanced and recovery path. They are not the normal first install. Use `HD2MacropadLink-v1.2.7.exe` from this tree for that, or the published `HD2MacropadLink-v1.2.6.exe` for `v1.9.1-cp7.2`. The scripts are Windows only. They call esptool. They do not install Python packages. Install esptool yourself (`python -m pip install esptool`) if `python -m esptool version` fails.
+These scripts are the advanced and recovery path. They are not the normal first install. Use the Link exe from the latest GitHub release for that. This tree builds `HD2MacropadLink-v1.2.8.exe`. The scripts are Windows only. They call esptool. They do not install Python packages. Install esptool yourself (`python -m pip install esptool`) if `python -m esptool version` fails.
 
 | Script | What it does |
 | --- | --- |
@@ -240,8 +239,8 @@ Chip is `esp32s3`. Example, with the port you actually have:
 
 ```text
 python -m esptool --chip esp32s3 --port COM7 --baud 460800 read_flash 0x0 0x1000000 flash-backup.bin
-python -m esptool --chip esp32s3 --port COM7 --baud 460800 write_flash 0x10000 hd2_macropad_v1.9.1-cp7.2_app_0x10000.bin
-python -m esptool --chip esp32s3 --port COM7 --baud 115200 write_flash 0x0 bootloader.bin 0x8000 partitions.bin 0x10000 hd2_macropad_v1.9.1-cp7.2_app_0x10000.bin 0xA10000 assets_fat_0xa10000.img
+python -m esptool --chip esp32s3 --port COM7 --baud 460800 write_flash 0x10000 hd2_macropad_v1.9.3-cp7.2_app_0x10000.bin
+python -m esptool --chip esp32s3 --port COM7 --baud 115200 write_flash 0x0 bootloader.bin 0x8000 partitions.bin 0x10000 hd2_macropad_v1.9.3-cp7.2_app_0x10000.bin 0xA10000 assets_fat_0xa10000.img
 ```
 
 The last command is the same four regions as the installer. It does not erase the whole chip and it does not write NVS. Close Link first. `assets_fat_0xa10000.img` is `link/firmware/assets_fat_0xa10000.img`.
@@ -255,7 +254,7 @@ Use the Link tray update, or `update_COM5.bat`, when the board is already runnin
 - assets FAT is at `0xA10000` and is not rewritten by an app-only update
 - presets and the Connectivity setting stay
 
-This rebase did not change NVS key names. `trigger` is an additional key from upstream v1.9.1. Older cp7.2 presets still load. The new trigger key defaults to CTRL when the key is absent.
+This port did not change NVS key names. `trigger` is an additional key from upstream v1.9.1. Preset slots store stratagem type ids. Upstream v1.9.3 appended four item types and one mission entry and did not renumber the existing ids, so presets saved on `v1.9.2-cp7.2` still load. The trigger key defaults to CTRL when the key is absent.
 
 Do not use the app-only update on a stock image, a wokka1 image, or an upstream JC3248 image. The partition layout is different. Use the first-install window.
 
@@ -297,23 +296,27 @@ d4b9bb6a322f6e2480b16544b75971010aa6b7b1445fe67a5fedc6cf3c965c10  assets_fat_0xa
 28702e8f4c0fcca7844e4bd5ec9754421629e32468769481a3cfca8d3b7de163  HD2MacropadLink-v1.1.exe
 ```
 
-The tested `v1.9.1-cp7.2` app that the installer embeds is in the repository:
+Earlier CrowPanel app images kept in the repository:
 
 ```text
 b0f9ebf600521d2c1fc9fd884a5e34df  MD5
 c12dd56c41f1b0d531e12e3eceb8930ff6c0ea46f78bfdf23f3e4c706562aa63  SHA-256
 2462928 bytes  tools/crowpanel/test-package/hd2_macropad_v1.9.1-cp7.2_app_0x10000.bin
-```
 
-The untested `v1.9.2-cp7.2` app in this tree, embedded in `HD2MacropadLink-v1.2.7.exe`:
-
-```text
 fe076f2b3c4fe2aa5e55a2c45826e543  MD5
 ed89b7888ab051d6116e1f3abd63120f3055f6d036902c499313379b0e7ecf89  SHA-256
 2479520 bytes  tools/crowpanel/test-package/hd2_macropad_v1.9.2-cp7.2_app_0x10000.bin
 ```
 
-`link/res.rc` now says 1.2.6, so a new Link build will not match `28702e8f...` or the earlier v1.2 cross-build.
+The `v1.9.3-cp7.2` app in this tree, embedded in `HD2MacropadLink-v1.2.8.exe`:
+
+```text
+bb49121b8d9e41c939c9752f98154969  MD5
+e560e711cb94d645a2bb0135e4bc17194743434f5776384d2fc97af9543e5654  SHA-256
+2521744 bytes  tools/crowpanel/test-package/hd2_macropad_v1.9.3-cp7.2_app_0x10000.bin
+```
+
+Published checksums are the ones on the latest GitHub release. `link/res.rc` in this tree says 1.2.8, so a new Link build will not match `28702e8f...` or the earlier v1.2 cross-build.
 
 ## Behaviour carried over from the tested cp7.2 port
 
@@ -324,14 +327,15 @@ ed89b7888ab051d6116e1f3abd63120f3055f6d036902c499313379b0e7ecf89  SHA-256
 - Default input delay on this board is 50 ms when NVS has no value. An existing saved delay is kept
 - Label text for delay, brightness, and cooldowns uses stack buffers
 
-## What has and has not been run on hardware
+## Hardware checks
 
-The app-only updater and a later stock-board first install were run for `v1.9.1-cp7.2` with Link v1.2.6. `v1.9.2-cp7.2` has not been run on hardware. Do not run Back up and install on a board that already runs HD2. The bootloader inside the exe was rebuilt from this tree's `crowpanel-adv7` sdkconfig (DIO, 80 MHz, 16 MB). The bootloader bytes that were originally on the tested board were not kept. PCB V1.4 and V1.5 have not been tested. Bluetooth was not removed.
+Hardware results for a published build are in that GitHub release's notes. Do not run Back up and install on a board that already runs HD2. The bootloader inside the exe was rebuilt from this tree's `crowpanel-adv7` sdkconfig (DIO, 80 MHz, 16 MB). The bootloader bytes that were originally on the tested board were not kept. PCB V1.4 and V1.5 have not been tested. Bluetooth was not removed.
 
 Do not tag a release or run `.github/workflows/main.yml` until a stock-board install and the checks below have been seen on the commit you would ship:
 
-1. About shows `v1.9.2-cp7.2`, the original credits, and `github.com/unic8s/hd2_macropad`.
+1. About shows `v1.9.3-cp7.2`, the original credits, and `github.com/unic8s/hd2_macropad`.
 2. The Link tooltip shows the CH340 port, a press works, and the first press after a few minutes idle still works.
-3. Assign a stratagem, including AMW-20 Apex and LAS-44 Nova, with trigger CTRL and again with ALT.
-4. DIP S1=0, S0=0, PH2.0-2P speaker on SPK, mute off. v1.2.7 writes the same sound partition as v1.2.6. Hearing it still needs that speaker.
-5. Confirm the keymap dropdown highlight.
+3. Assign a stratagem, including Shield Piercer, Stone Burner, Buzzard Mini Nuke Strike, and Buzzard Napalm Barrage, with trigger CTRL and again with ALT. Confirm Data Jack on the Mission screen.
+4. Load a preset saved on `v1.9.2-cp7.2` and confirm the same stratagems come back.
+5. DIP S1=0, S0=0, PH2.0-2P speaker on SPK, mute off. This tree writes the same sound partition as the earlier cp7.2 builds. Hearing it still needs that speaker.
+6. Confirm the keymap dropdown highlight.
